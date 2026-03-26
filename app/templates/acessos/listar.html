@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciamento de Acessos - Clínica de Saúde Mental{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-badge { display:inline-block; padding:.25rem .625rem; border-radius:20px; font-size:.75rem; font-weight:600; white-space:nowrap; }
+    .status-ativo   { background:#d4edda; color:#155724; }
+    .status-inativo { background:#f8d7da; color:#721c24; }
+    .profissional-badge { display:inline-block; background:#f0f7ff; color:#0066cc; padding:.25rem .625rem; border-radius:20px; font-size:.75rem; font-weight:600; border:1px solid #0066cc; white-space:nowrap; }
+    .info-box { background:#f0f7ff; border-left:4px solid #0066cc; padding:.9375rem; border-radius:6px; margin-bottom:1.25rem; font-size:.875rem; color:#555; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Gerenciamento de Acessos</h2>
+
+<div class="header-actions">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por nome ou email...">
+    </div>
+</div>
+
+{% if usuarios %}
+<div class="card">
+    <div class="table-responsive">
+        <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Profissional Vinculado</th>
+                <th>Status</th>
+                <th>Data de Criação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="usuariosTable">
+            {% for usuario in usuarios %}
+            <tr class="usuario-row" data-search="{{ usuario.nome|lower }} {{ usuario.email|lower }}">
+                <td><strong>{{ usuario.nome }}</strong></td>
+                <td>{{ usuario.email }}</td>
+                <td>
+                    {% if usuario.profissional %}
+                        <span class="profissional-badge">{{ usuario.profissional.nome }}</span>
+                    {% else %}
+                        <span style="color: #999;">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge {% if usuario.ativo %}status-ativo{% else %}status-inativo{% endif %}">
+                        {% if usuario.ativo %}Ativo{% else %}Inativo{% endif %}
+                    </span>
+                </td>
+                <td>{{ usuario.data_criacao.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    <div class="actions-cell">
+                        <a href="{{ url_for('acessos.editar_acesso', id=usuario.id) }}" class="btn btn-secondary">Editar</a>
+                        <form method="POST" action="{{ url_for('acessos.deletar_acesso', id=usuario.id) }}" >
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Tem certeza que deseja remover este acesso?')">Remover</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('.usuario-row');
+        
+        rows.forEach(row => {
+            const searchData = row.getAttribute('data-search');
+            if (searchData.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+{% else %}
+<div class="no-data">
+    <p>Nenhum usuário cadastrado no sistema.</p>
+</div>
+{% endif %}
+{% endblock %}

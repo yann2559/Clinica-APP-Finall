@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Pacientes - Clínica de Saúde Mental{% endblock %}
+
+{% block content %}
+<h2>Gerenciamento de Pacientes</h2>
+
+<div class="header-actions">
+    <a href="{{ url_for('pacientes.novo_paciente') }}" class="btn btn-primary">+ Novo Paciente</a>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por paciente ou CPF...">
+    </div>
+</div>
+
+{% if pacientes %}
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Data de Cadastro</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="pacientesTable">
+                {% for paciente in pacientes %}
+                <tr class="paciente-row" data-search="{{ paciente.nome|lower }} {{ paciente.cpf|lower }}">
+                    <td><strong>{{ paciente.nome }}</strong></td>
+                    <td>{{ paciente.cpf|format_cpf }}</td>
+                    <td>{{ paciente.telefone }}</td>
+                    <td>{{ paciente.email or '-' }}</td>
+                    <td>{{ paciente.data_cadastro.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('pacientes.ver_paciente', id=paciente.id) }}" class="btn btn-secondary">Ver</a>
+                            <a href="{{ url_for('pacientes.editar_paciente', id=paciente.id) }}" class="btn btn-secondary">Editar</a>
+                            <form method="POST" action="{{ url_for('pacientes.deletar_paciente', id=paciente.id) }}">
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('Tem certeza que deseja deletar este paciente?')">Deletar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        var term = this.value.toLowerCase();
+        document.querySelectorAll('.paciente-row').forEach(function (row) {
+            row.style.display = row.dataset.search.includes(term) ? '' : 'none';
+        });
+    });
+</script>
+
+{% else %}
+<div class="no-data">
+    <p>Nenhum paciente cadastrado no sistema.</p>
+    <a href="{{ url_for('pacientes.novo_paciente') }}" class="btn btn-primary">Cadastrar Primeiro Paciente</a>
+</div>
+{% endif %}
+{% endblock %}

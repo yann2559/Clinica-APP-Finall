@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Profissionais - Clínica de Saúde Mental{% endblock %}
+
+{% block extra_css %}
+<style>
+    .specialty-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+        color: white;
+        padding: 0.25rem 0.625rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Gerenciamento de Profissionais</h2>
+
+<div class="header-actions">
+    <a href="{{ url_for('profissionais.novo_profissional') }}" class="btn btn-primary">+ Novo Profissional</a>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por nome ou CPF...">
+    </div>
+</div>
+
+{% if profissionais %}
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Especialidade</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="profissionaisTable">
+                {% for profissional in profissionais %}
+                <tr class="profissional-row" data-search="{{ profissional.nome|lower }} {{ profissional.cpf|lower }}">
+                    <td><strong>{{ profissional.nome }}</strong></td>
+                    <td>{{ profissional.cpf|format_cpf }}</td>
+                    <td>
+                        <span class="specialty-badge">{{ profissional.especialidade }}</span>
+                        {% if profissional.especialidade_customizada %}
+                            <br><small style="color:#999;font-size:.75rem;">({{ profissional.especialidade_customizada }})</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ profissional.telefone }}</td>
+                    <td>{{ profissional.email or '-' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('profissionais.ver_profissional', id=profissional.id) }}" class="btn btn-secondary">Ver</a>
+                            <a href="{{ url_for('profissionais.editar_profissional', id=profissional.id) }}" class="btn btn-secondary">Editar</a>
+                            <form method="POST" action="{{ url_for('profissionais.deletar_profissional', id=profissional.id) }}">
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('Tem certeza que deseja deletar este profissional?')">Deletar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        var term = this.value.toLowerCase();
+        document.querySelectorAll('.profissional-row').forEach(function (row) {
+            row.style.display = row.dataset.search.includes(term) ? '' : 'none';
+        });
+    });
+</script>
+
+{% else %}
+<div class="no-data">
+    <p>Nenhum profissional cadastrado no sistema.</p>
+    <a href="{{ url_for('profissionais.novo_profissional') }}" class="btn btn-primary">Cadastrar Primeiro Profissional</a>
+</div>
+{% endif %}
+{% endblock %}

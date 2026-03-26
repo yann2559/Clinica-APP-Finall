@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Agendamentos - Clínica de Saúde Mental{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.625rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-agendado      { background: #cfe2ff; color: #084298; }
+    .status-realizado     { background: #d1e7dd; color: #0f5132; }
+    .status-cancelado     { background: #f8d7da; color: #842029; }
+    .status-reagendado    { background: #fff3cd; color: #664d03; }
+    .status-nao-compareceu { background: #f5c2c7; color: #842029; }
+
+    .consultorio-badge {
+        display: inline-block;
+        background: #f0f7ff;
+        color: #667eea;
+        padding: 0.25rem 0.625rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid #667eea;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Gerenciamento de Agendamentos</h2>
+
+<div class="header-actions">
+    <a href="{{ url_for('agendamentos.novo_agendamento') }}" class="btn btn-primary">+ Novo Agendamento</a>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por paciente ou CPF...">
+    </div>
+</div>
+
+{% if agendamentos %}
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data e Hora</th>
+                    <th>Paciente</th>
+                    <th>CPF</th>
+                    <th>Profissional</th>
+                    <th>Consultório</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="agendamentosTable">
+                {% for agendamento in agendamentos %}
+                <tr class="agendamento-row" data-search="{{ agendamento.paciente.nome|lower }} {{ agendamento.paciente.cpf|lower }}">
+                    <td>
+                        <strong>{{ agendamento.data_agendamento.strftime('%d/%m/%Y') }}</strong><br>
+                        <small style="color:#999;">{% if agendamento.hora_inicio %}{{ agendamento.hora_inicio.strftime('%H:%M') }}{% else %}00:00{% endif %}</small>
+                    </td>
+                    <td>{{ agendamento.paciente.nome }}</td>
+                    <td>{{ agendamento.paciente.cpf|format_cpf }}</td>
+                    <td>
+                        <strong>{{ agendamento.profissional.nome }}</strong><br>
+                        <small style="color:#999;">{{ agendamento.profissional.especialidade }}</small>
+                    </td>
+                    <td>
+                        {% if agendamento.consultorio_sala %}
+                            <span class="consultorio-badge">{{ agendamento.consultorio_sala }}</span>
+                        {% else %}
+                            <span style="color:#999;">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if agendamento.status == 'Agendado' %}
+                            <span class="status-badge status-agendado">{{ agendamento.status }}</span>
+                        {% elif agendamento.status == 'Realizado' %}
+                            <span class="status-badge status-realizado">{{ agendamento.status }}</span>
+                        {% elif agendamento.status == 'Cancelado' %}
+                            <span class="status-badge status-cancelado">{{ agendamento.status }}</span>
+                        {% elif agendamento.status == 'Reagendado' %}
+                            <span class="status-badge status-reagendado">{{ agendamento.status }}</span>
+                        {% elif agendamento.status == 'Não compareceu' %}
+                            <span class="status-badge status-nao-compareceu">{{ agendamento.status }}</span>
+                        {% else %}
+                            <span class="status-badge">{{ agendamento.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('agendamentos.editar_agendamento', id=agendamento.id) }}" class="btn btn-secondary">Editar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        var term = this.value.toLowerCase();
+        document.querySelectorAll('.agendamento-row').forEach(function (row) {
+            row.style.display = row.dataset.search.includes(term) ? '' : 'none';
+        });
+    });
+</script>
+
+{% else %}
+<div class="no-data">
+    <p>Nenhum agendamento criado no sistema.</p>
+    <a href="{{ url_for('agendamentos.novo_agendamento') }}" class="btn btn-primary">Criar Primeiro Agendamento</a>
+</div>
+{% endif %}
+{% endblock %}

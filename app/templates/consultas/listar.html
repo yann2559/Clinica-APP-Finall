@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Consultas - Clínica de Saúde Mental{% endblock %}
+
+{% block content %}
+<h2>Gerenciamento de Consultas</h2>
+
+<div class="header-actions">
+    <a href="{{ url_for('consultas.nova_consulta') }}" class="btn btn-primary">+ Nova Consulta</a>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por paciente ou CPF...">
+    </div>
+</div>
+
+{% if consultas %}
+<div class="card">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Paciente</th>
+                    <th>CPF</th>
+                    <th>Profissional</th>
+                    <th>Diagnóstico</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="consultasTable">
+                {% for consulta in consultas %}
+                <tr class="consulta-row" data-search="{{ consulta.paciente.nome|lower }} {{ consulta.paciente.cpf|lower }}">
+                    <td><strong>{{ consulta.data_consulta.strftime('%d/%m/%Y %H:%M') }}</strong></td>
+                    <td>{{ consulta.paciente.nome }}</td>
+                    <td>{{ consulta.paciente.cpf|format_cpf }}</td>
+                    <td>{{ consulta.profissional.nome }}</td>
+                    <td>{{ consulta.diagnostico[:50] or '-' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('consultas.ver_consulta', id=consulta.id) }}" class="btn btn-secondary">Ver</a>
+                            <a href="{{ url_for('consultas.editar_consulta', id=consulta.id) }}" class="btn btn-secondary">Editar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        var term = this.value.toLowerCase();
+        document.querySelectorAll('.consulta-row').forEach(function (row) {
+            row.style.display = row.dataset.search.includes(term) ? '' : 'none';
+        });
+    });
+</script>
+
+{% else %}
+<div class="no-data">
+    <p>Nenhuma consulta registrada no sistema.</p>
+    <a href="{{ url_for('consultas.nova_consulta') }}" class="btn btn-primary">Registrar Primeira Consulta</a>
+</div>
+{% endif %}
+{% endblock %}

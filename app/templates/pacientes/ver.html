@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ paciente.nome }} - Clínica de Saúde Mental{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 0.75rem 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .info-item { font-size: 0.9375rem; line-height: 1.6; }
+    .info-item strong { color: #0066cc; display: block; font-size: 0.8125rem; margin-bottom: 0.125rem; }
+
+    .info-divider { border: none; border-top: 1px solid #e0e0e0; margin: 1.25rem 0; }
+
+    .historico-box {
+        background: #f8f9fa;
+        border-left: 4px solid #0066cc;
+        padding: 0.9375rem;
+        border-radius: 4px;
+        font-size: 0.9375rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>{{ paciente.nome }}</h2>
+
+<div class="card">
+    <div class="card-title">Informações Pessoais</div>
+
+    <div class="info-grid">
+        <div class="info-item"><strong>CPF</strong>{{ paciente.cpf|format_cpf }}</div>
+        <div class="info-item"><strong>Data de Nascimento</strong>{{ paciente.data_nascimento.strftime('%d/%m/%Y') }}</div>
+        <div class="info-item"><strong>Estado Civil</strong>{{ paciente.estado_civil or '-' }}</div>
+        <div class="info-item"><strong>Telefone</strong>{{ paciente.telefone }}</div>
+        <div class="info-item"><strong>Email</strong>{{ paciente.email or '-' }}</div>
+        <div class="info-item"><strong>Data de Cadastro</strong>{{ paciente.data_cadastro.strftime('%d/%m/%Y %H:%M') }}</div>
+        {% if paciente.endereco %}
+        <div class="info-item" style="grid-column:1/-1"><strong>Endereço</strong>{{ paciente.endereco }}</div>
+        {% endif %}
+    </div>
+
+    {% if paciente.nome_contato_emergencia or paciente.telefone_contato_emergencia %}
+    <hr class="info-divider">
+    <div class="info-grid">
+        <div class="info-item"><strong>Contato de Emergência</strong>{{ paciente.nome_contato_emergencia or '-' }}</div>
+        <div class="info-item"><strong>Telefone de Emergência</strong>{{ paciente.telefone_contato_emergencia or '-' }}</div>
+    </div>
+    {% endif %}
+
+    {% if paciente.historico_medico %}
+    <hr class="info-divider">
+    <p style="font-weight:600;margin-bottom:.5rem;">Histórico Médico</p>
+    <div class="historico-box">{{ paciente.historico_medico }}</div>
+    {% endif %}
+
+    <div class="form-actions">
+        <a href="{{ url_for('pacientes.listar_pacientes') }}" class="btn btn-secondary">Voltar</a>
+        <a href="{{ url_for('pacientes.editar_paciente', id=paciente.id) }}" class="btn btn-primary">Editar</a>
+        <form method="POST" action="{{ url_for('pacientes.deletar_paciente', id=paciente.id) }}">
+            <button type="submit" class="btn btn-danger"
+                    onclick="return confirm('Tem certeza que deseja deletar este paciente?')">Deletar</button>
+        </form>
+    </div>
+</div>
+
+{% if consultas %}
+<div class="card">
+    <div class="card-title">Consultas Registradas</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Profissional</th>
+                    <th>Diagnóstico</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consulta in consultas %}
+                <tr>
+                    <td>{{ consulta.data_consulta.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ consulta.profissional.nome }}</td>
+                    <td>{{ consulta.diagnostico[:50] or '-' }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('consultas.ver_consulta', id=consulta.id) }}" class="btn btn-secondary">Ver</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if agendamentos %}
+<div class="card">
+    <div class="card-title">Agendamentos</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Profissional</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for agendamento in agendamentos %}
+                <tr>
+                    <td>{{ agendamento.data_agendamento.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ agendamento.profissional.nome }}</td>
+                    <td>{{ agendamento.status }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('agendamentos.ver_agendamento', id=agendamento.id) }}" class="btn btn-secondary">Ver</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
